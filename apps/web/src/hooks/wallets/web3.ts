@@ -16,6 +16,10 @@ const BATCH_MAX_COUNT = 3
 
 // RPC helpers
 const formatRpcServiceUrl = ({ authentication, value }: RpcUri, token: string): string => {
+  // LUKSO test patch: the gateway's chain config exposes an internal (cluster-only) http RPC.
+  // Browsers cannot reach it, so fall back to the public RPC.
+  const rpcOverride = process.env.NEXT_PUBLIC_RPC_OVERRIDE
+  if (rpcOverride && !value.startsWith('https://')) return rpcOverride
   const needsToken = authentication === 'API_KEY_PATH'
 
   if (needsToken && !token) {

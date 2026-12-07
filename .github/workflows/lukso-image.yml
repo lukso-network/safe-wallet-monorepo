@@ -1,0 +1,45 @@
+name: LUKSO web image
+
+on:
+  push:
+    tags: ['lukso-web-v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    if: github.repository == 'lukso-network/safe-wallet-monorepo'
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - network: mainnet
+            gateway: https://safe-gateway.mainnet.lukso.network
+            chain_id: '42'
+            rpc: https://rpc.mainnet.lukso.network
+          - network: testnet
+            gateway: https://safe-gateway.testnet.lukso.network
+            chain_id: '4201'
+            rpc: https://rpc.testnet.lukso.network
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/web/Dockerfile.lukso
+          push: true
+          platforms: linux/amd64
+          build-args: |
+            NEXT_PUBLIC_GATEWAY_URL_PRODUCTION=${{ matrix.gateway }}
+            NEXT_PUBLIC_DEFAULT_MAINNET_CHAIN_ID=${{ matrix.chain_id }}
+            NEXT_PUBLIC_RPC_OVERRIDE=${{ matrix.rpc }}
+          tags: ghcr.io/lukso-network/safe-wallet-web:${{ github.ref_name }}-${{ matrix.network }}
