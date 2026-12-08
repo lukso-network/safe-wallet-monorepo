@@ -96,7 +96,8 @@ const nextConfig = {
 
   pageExtensions: ['js', 'jsx', 'md', 'mdx', 'ts', 'tsx'],
   reactStrictMode: false,
-  productionBrowserSourceMaps: true,
+  // LUKSO images set LUKSO_DISABLE_SOURCE_MAPS=true so no .map files are shipped.
+  productionBrowserSourceMaps: process.env.LUKSO_DISABLE_SOURCE_MAPS !== 'true',
   eslint: {
     dirs: ['src', 'cypress'],
   },
